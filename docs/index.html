@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="100% private in-browser photo tool: inspect and strip GPS/EXIF metadata, compress to exact KB limits, and drag-to-blur sensitive info.">
+  <title>CleanPic — Strip Photo Metadata, Redact &amp; Hit Any KB Limit</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor" opacity="0.14"/>
+          <path d="M16 6l8 3.5V16c0 5.1-3.4 8.7-8 10.5C11.4 24.7 8 21.1 8 16V9.5L16 6z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>
+          <path d="M12.5 16.5l2.5 2.5 5-5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <div>
+          <h1 class="site-title">CleanPic</h1>
+          <p class="site-tagline">Remove hidden GPS/camera data, blur sensitive details &amp; hit exact KB limits — 100% on your device.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-sample" class="btn btn-secondary">Try Sample Photo</button>
+        <button type="button" id="btn-download" class="btn btn-primary" disabled>Download Clean Image</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace" tabindex="-1">
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <section class="panel drop-panel" aria-labelledby="upload-heading">
+      <h2 id="upload-heading" class="visually-hidden">Upload photo</h2>
+      <div id="dropzone" class="dropzone" role="region" aria-label="Drop photo here">
+        <p class="drop-title">Drop a photo here, paste with <kbd>Ctrl+V</kbd>, or choose a file</p>
+        <p class="drop-sub">Supports JPEG, PNG, and WebP. Your photo never leaves your browser.</p>
+        <div class="drop-actions">
+          <label for="file-input" class="btn btn-primary">Choose Photo</label>
+          <input id="file-input" class="visually-hidden" type="file" accept="image/*">
+        </div>
+      </div>
+    </section>
+
+    <section id="studio" class="studio-grid" hidden aria-label="Photo privacy and compression studio">
+      <section class="panel canvas-panel" aria-labelledby="canvas-heading">
+        <div class="panel-head split-head">
+          <div>
+            <h2 id="canvas-heading">Preview &amp; Redact</h2>
+            <p class="subtle">Drag across faces, license plates, addresses, or phone numbers to hide them.</p>
+          </div>
+          <div class="tool-row" role="group" aria-label="Redaction tools">
+            <button type="button" id="tool-pixelate" class="btn btn-secondary btn-sm active-tool" aria-pressed="true">Pixelate</button>
+            <button type="button" id="tool-solid" class="btn btn-secondary btn-sm" aria-pressed="false">Blackout</button>
+            <button type="button" id="btn-undo" class="btn btn-ghost btn-sm" disabled>Undo</button>
+            <button type="button" id="btn-clear-redactions" class="btn btn-ghost btn-sm" disabled>Clear</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="preview-canvas" aria-label="Interactive photo preview for drag-to-redact"></canvas>
+        </div>
+
+        <div class="stats-bar" aria-live="polite">
+          <span id="stat-original" class="stat-pill">Original: —</span>
+          <span class="stat-arrow" aria-hidden="true">→</span>
+          <span id="stat-output" class="stat-pill stat-accent">Clean Output: —</span>
+          <span id="stat-savings" class="stat-pill"></span>
+        </div>
+      </section>
+
+      <aside class="controls-col">
+        <section class="panel" aria-labelledby="privacy-heading">
+          <div class="panel-head split-head">
+            <h2 id="privacy-heading">Privacy X-Ray</h2>
+            <span id="privacy-badge" class="badge badge-neutral">Scanning</span>
+          </div>
+          <p id="privacy-summary" class="subtle">Inspecting hidden metadata tags...</p>
+          <dl id="exif-list" class="meta-list"></dl>
+          <p class="strip-note">All EXIF, GPS location, camera serials, and timestamps are automatically stripped on export.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="size-heading">
+          <div class="panel-head">
+            <h2 id="size-heading">Size &amp; Format</h2>
+          </div>
+
+          <div class="field">
+            <label for="format-select">Output format</label>
+            <select id="format-select">
+              <option value="image/jpeg">JPEG (.jpg) — smallest for photos</option>
+              <option value="image/webp">WebP (.webp) — sharp &amp; tiny</option>
+              <option value="image/png">PNG (.png) — lossless graphics</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="target-kb">Target file size limit (optional)</label>
+            <span id="target-hint" class="field-hint">Auto-tunes quality to stay under your limit (great for visa/form portals).</span>
+            <div class="preset-row" role="group" aria-label="File size presets">
+              <button type="button" class="chip-btn" data-kb="50">≤ 50 KB</button>
+              <button type="button" class="chip-btn" data-kb="100">≤ 100 KB</button>
+              <button type="button" class="chip-btn" data-kb="200">≤ 200 KB</button>
+              <button type="button" class="chip-btn" data-kb="500">≤ 500 KB</button>
+              <button type="button" class="chip-btn" data-kb="">Manual</button>
+            </div>
+            <input id="target-kb" type="number" min="5" max="10000" step="5" placeholder="e.g. 100" aria-describedby="target-hint">
+          </div>
+
+          <div id="quality-wrap" class="field">
+            <label for="quality-range">Quality: <output id="quality-out" for="quality-range">85%</output></label>
+            <input id="quality-range" type="range" min="10" max="98" value="85">
+          </div>
+
+          <div class="field">
+            <label for="resize-preset">Max dimensions</label>
+            <select id="resize-preset">
+              <option value="orig">Keep original dimensions</option>
+              <option value="1920x1920">Full HD (max 1920px)</option>
+              <option value="1280x1280">Web / Chat (max 1280px)</option>
+              <option value="800x800">Compact (max 800px)</option>
+              <option value="600x600">Passport / Form (max 600px)</option>
+            </select>
+          </div>
+
+          <p id="target-warning" class="form-warning" hidden></p>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Zero uploads, zero cloud storage, zero tracking. Works completely offline after loading. <a href="https://github.com/Pratwhou/cleanpic">View source on GitHub</a>.</p>
+  </footer>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

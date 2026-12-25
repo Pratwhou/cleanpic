@@ -1,0 +1,25 @@
+{
+  "name": "cleanpic-web",
+  "version": "1.0.0",
+  "description": "100% private in-browser photo tool: inspect & strip GPS/EXIF metadata, hit exact KB size limits, and drag-to-blur sensitive details.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Pratwhou",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pratwhou/cleanpic.git"
+  },
+  "homepage": "https://pratwhou.github.io/cleanpic/",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "image-compressor",
+    "exif",
+    "privacy",
+    "photo-editor",
+    "webapp",
+    "offline-first",
+    "github-pages"
+  ]
+}
