@@ -37,13 +37,56 @@
 
     <section class="panel drop-panel" aria-labelledby="upload-heading">
       <h2 id="upload-heading" class="visually-hidden">Upload photo</h2>
-      <div id="dropzone" class="dropzone" role="region" aria-label="Drop photo here">
-        <p class="drop-title">Drop a photo here, paste with <kbd>Ctrl+V</kbd>, or choose a file</p>
-        <p class="drop-sub">Supports JPEG, PNG, and WebP. Your photo never leaves your browser.</p>
+      <div id="dropzone" class="dropzone" role="region" aria-label="Drop photos here">
+        <p class="drop-title">Drop photos here, paste with <kbd>Ctrl+V</kbd>, or choose a file</p>
+        <p class="drop-sub">Choose one or more JPEG, PNG, or WebP photos. Your photos never leave your browser.</p>
         <div class="drop-actions">
-          <label for="file-input" class="btn btn-primary">Choose Photo</label>
-          <input id="file-input" class="visually-hidden" type="file" accept="image/*">
+          <input id="file-input" class="file-picker" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Choose photos">
         </div>
+      </div>
+    </section>
+
+    <p id="app-load-status" class="form-warning" role="status">Loading photo tools. If this message stays visible, reload the page or run npm run build in the project folder.</p>
+
+    <section id="batch" class="panel" hidden aria-labelledby="batch-heading">
+      <div class="panel-head">
+        <h2 id="batch-heading">Batch ZIP export</h2>
+        <p class="subtle">All photos are re-encoded in your browser with the same settings. Metadata is removed on export.</p>
+      </div>
+      <div class="batch-options">
+        <div class="field">
+          <label for="batch-format">Output format</label>
+          <select id="batch-format">
+            <option value="image/jpeg">JPEG (.jpg)</option>
+            <option value="image/webp">WebP (.webp)</option>
+            <option value="image/png">PNG (.png)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="batch-target">Target size per photo (KB, optional)</label>
+          <input id="batch-target" type="number" min="5" max="10000" step="1" placeholder="e.g. 100">
+        </div>
+        <div class="field">
+          <label for="batch-resize">Max dimensions</label>
+          <select id="batch-resize">
+            <option value="orig">Keep original dimensions</option>
+            <option value="1920x1920">Full HD (max 1920px)</option>
+            <option value="1280x1280">Web / Chat (max 1280px)</option>
+            <option value="800x800">Compact (max 800px)</option>
+            <option value="600x600">Passport / Form (max 600px)</option>
+          </select>
+        </div>
+        <div id="batch-quality-wrap" class="field">
+          <label for="batch-quality">Quality: <output id="batch-quality-out" for="batch-quality">85%</output></label>
+          <input id="batch-quality" type="range" min="10" max="98" value="85">
+        </div>
+      </div>
+      <p class="subtle">PNG is lossless. If a photo cannot meet the limit, try JPEG, WebP, or a larger limit.</p>
+      <ul id="batch-list" class="batch-list" aria-label="Per-photo size summary"></ul>
+      <p id="batch-status" class="subtle" role="status"></p>
+      <div class="tool-row">
+        <button type="button" id="batch-process" class="btn btn-secondary">Process Photos</button>
+        <button type="button" id="batch-download" class="btn btn-primary" disabled>Download ZIP</button>
       </div>
     </section>
 
@@ -138,6 +181,6 @@
     <p>Zero uploads, zero cloud storage, zero tracking. Works completely offline after loading. <a href="https://github.com/Pratwhou/cleanpic">View source on GitHub</a>.</p>
   </footer>
 
-  <script type="module" src="app.mjs"></script>
+  <script defer src="app.bundle.js"></script>
 </body>
 </html>
