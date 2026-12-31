@@ -14,6 +14,7 @@ Inspect hidden GPS/EXIF metadata, blur sensitive details by dragging on the imag
 - **Automatic Metadata Stripping:** re-encodes cleanly via Canvas so EXIF, GPS location, camera serials, and timestamps are removed before download.
 - **Drag-to-Redact:** draw pixelate or blackout boxes directly on phone or desktop to hide faces, addresses, phone numbers, or license plates before sharing.
 - **Hit Exact KB Limits:** deterministic binary search picks the highest visual quality under your target size (with optional dimension presets like Passport 600×600 or HD 1280px).
+- **Batch ZIP Export:** Select or drop multiple photos, apply one size limit and format, and download the cleaned images together as a ZIP with per-photo size summaries.
 - **Try Sample Photo:** test instantly using a synthetic delivery-label JPEG containing sample EXIF/GPS tags without selecting any personal file.
 
 ## Run Locally & Test
@@ -23,6 +24,8 @@ git clone https://github.com/Pratwhou/cleanpic.git
 cd cleanpic
 npm test
 ```
+
+Open `docs/index.html` directly or serve `docs` locally with `python -m http.server 8000 --directory docs`. The checked-in browser script works in both modes. After editing `docs/app.mjs` or `docs/src`, run `npm run build` to refresh it.
 
 ## Contributing
 

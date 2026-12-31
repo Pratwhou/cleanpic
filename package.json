@@ -11,6 +11,7 @@
   },
   "homepage": "https://pratwhou.github.io/cleanpic/",
   "scripts": {
+    "build": "node scripts/build-browser.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "keywords": [
